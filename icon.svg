@@ -1,0 +1,5 @@
+<svg xmlns="http://w3.org" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#0a1628"/>
+  <circle cx="256" cy="256" r="190" fill="none" stroke="#5ee6ff" stroke-opacity="0.3" stroke-width="14"/>
+  <text x="256" y="315" text-anchor="middle" font-size="230" fill="#5ee6ff" font-family="sans-serif">❄</text>
+</svg>

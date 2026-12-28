@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a1628">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>cool cooling servicr</title>
+<script src="https://unpkg.com"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(160deg, #07111f 0%, #0d223b 60%, #091729 100%);
+    color: #eaf6ff;
+    padding: 14px;
+    display: flex;
+    justify-content: center;
+  }
+  .watermark {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0.08;
+    font-size: 230px;
+    color: #5ee6ff;
+    z-index: 0;
+  }
+  .app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card {
+    background: rgba(15, 36, 61, 0.72);
+    border: 1px solid rgba(94, 230, 255, 0.25);
+    border-radius: 16px;
+    padding: 12px;
+    backdrop-filter: blur(8px);
+  }
+  .header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { font-size: 32px; color: #5ee6ff; line-height: 1; }
+  .brand h1 { font-size: 16px; direction: ltr; text-align: right; color: #fff; }
+  .brand p { font-size: 12px; direction: ltr; text-align: right; color: #9ad8ee; }
+  .status-pill {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 11px; border-radius: 99px; font-size: 12px;
+    background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255,255,255,0.12);
+    white-space: nowrap;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #ff5b6b; }
+  .dot.on { background: #26e68a; box-shadow: 0 0 8px #26e68a; }
+  .grid-top { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; }
+  .gauge-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  .ring {
+    width: 128px; height: 128px; border-radius: 50%;
+    border: 8px solid rgba(94, 230, 255, 0.22);
+    border-top-color: #5ee6ff; border-right-color: #5ee6ff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 700; direction: ltr;
+  }
+  .mini-stack { display: flex; flex-direction: column; gap: 8px; }
+  .mini { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; }
+  .mini .lbl { font-size: 12px; color: #9ad8ee; }
+  .mini .val { font-size: 16px; font-weight: 700; direction: ltr; }
+  .slider-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .badge { background: #1e6c8c; border: 1px solid #5ee6ff; padding: 2px 10px; border-radius: 8px; direction: ltr; font-weight: 700; }
+  input[type=range] { width: 100%; accent-color: #5ee6ff; }
+  .range-ends { display: flex; justify-content: space-between; font-size: 12px; color: #9ad8ee; direction: ltr; margin-top: 4px; }
+  .leds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .led-item { padding: 9px 6px; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .ctrl-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .btns { display: flex; gap: 6px; }
+  button {
+    border: 1px solid rgba(94, 230, 255, 0.35);
+    background: rgba(9, 25, 44, 0.85);
+    color: #d9f3ff;
+    padding: 7px 10px;
+    border-radius: 9px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  button:active { background: #1c6b8a; border-color: #5ee6ff; }
+  .zero-btn { width: 100%; padding: 10px; font-size: 14px; font-weight: 700; border-color: #5ee6ff; margin-top: 4px; }
+  .alert-box { font-size: 12px; color: #ffd97d; text-align: center; }
+</style>
+</head>
+<body>
+<div class="watermark">❄</div>
+<div class="app">
+  <div class="card header">
+    <div class="brand">
+      <div class="logo-icon">❄</div>
+      <div>
+        <h1>cool cooling servicr</h1>
+        <p>Eng/hassan hmad</p>
+        <p>01116072018</p>
+      </div>
+    </div>
+    <div class="status-pill"><span id="netDot" class="dot"></span><span id="netTxt">غير متصل</span></div>
+  </div>
+
+  <div class="grid-top">
+    <div class="card gauge-box">
+      <div class="ring"><span id="tempCab">--.-°C</span></div>
+      <div style="font-size:13px;color:#b8e6f7;">حرارة الكابينة</div>
+    </div>
+    <div class="mini-stack">
+      <div class="card mini"><span class="lbl">حرارة الكويل</span><span class="val" id="tempCoil">--.-°C</span></div>
+      <div class="card mini"><span class="lbl">الأمبير</span><span class="val" id="amps">--.- A</span></div>
+      <div class="card mini"><span class="lbl">الجهد</span><span class="val" id="volts">--- V</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="slider-head">
+      <span style="font-size:13px;">ضبط درجة الحرارة</span>
+      <span class="badge" id="spBadge">2°C</span>
+    </div>
+    <input id="spSlider" type="range" min="0" max="10" step="1" value="2">
+    <div class="range-ends"><span>0°C</span><span>+10°C</span></div>
+  </div>
+
+  <div class="leds">
+    <div class="card led-item"><span id="ledComp" class="dot"></span><b>الكمبروسر</b><span id="txtComp">متوقف</span></div>
+    <div class="card led-item"><span id="ledFan" class="dot"></span><b>المراوح</b><span id="txtFan">متوقفة</span></div>
+    <div class="card led-item"><span id="ledLight" class="dot"></span><b>الإضاءة</b><span id="txtLight">مطفأة</span></div>
+  </div>
+
+  <div class="card">
+    <div class="ctrl-row">
+      <span>الكمبروسر</span>
+      <div class="btns">
+        <button onclick="sendCmd('comp','AUTO')">تلقائي</button>
+        <button onclick="sendCmd('comp','ON')">تشغيل</button>
+        <button onclick="sendCmd('comp','OFF')">إيقاف</button>
+      </div>
+    </div>
+    <div class="ctrl-row">
+      <span>المراوح</span>
+      <div class="btns">
+        <button onclick="sendCmd('fan','AUTO')">تلقائي</button>
+        <button onclick="sendCmd('fan','ON')">تشغيل</button>
+        <button onclick="sendCmd('fan','OFF')">إيقاف</button>
+      </div>
+    </div>
+    <div class="ctrl-row">
+      <span>الإضاءة</span>
+      <div class="btns">
+        <button onclick="sendCmd('light','AUTO')">تلقائي</button>
+        <button onclick="sendCmd('light','ON')">تشغيل</button>
+        <button onclick="sendCmd('light','OFF')">إيقاف</button>
+      </div>
+    </div>
+    <button class="zero-btn" onclick="sendCmd('zero_amp','1')">⚡ تصفير الأمبير</button>
+  </div>
+
+  <div class="card alert-box" id="alertBox">النظام يعمل بشكل طبيعي • لا توجد أعطال</div>
+</div>
+<script>
+  const BASE = "cool_service/fridge01";
+  const client = mqtt.connect("wss://broker.emqx.io:8084/mqtt", {
+    clientId: "CoolWeb-" + Math.random().toString(16).slice(2, 8),
+    clean: true,
+    reconnectPeriod: 3000
+  });
+
+  function sendCmd(name, val) {
+    client.publish(BASE + "/cmd/" + name, String(val));
+  }
+
+  function setLed(dotId, txtId, isOn, onWord, offWord) {
+    document.getElementById(dotId).classList.toggle("on", isOn);
+    document.getElementById(txtId).textContent = isOn ? onWord : offWord;
+  }
+
+  client.on("connect", () => {
+    setLed("netDot", "netTxt", true, "متصل", "غير متصل");
+    client.subscribe(BASE + "/stat/#");
+    client.subscribe(BASE + "/alert");
+  });
+
+  client.on("offline", () => setLed("netDot", "netTxt", false, "متصل", "غير متصل"));
+
+  client.on("message", (topic, payload) => {
+    const val = payload.toString().trim();
+    if (topic === BASE + "/stat/temp_cab") document.getElementById("tempCab").textContent = val + "°C";
+    else if (topic === BASE + "/stat/temp_coil") document.getElementById("tempCoil").textContent = val + "°C";
+    else if (topic === BASE + "/stat/amps") document.getElementById("amps").textContent = val + " A";
+    else if (topic === BASE + "/stat/volts") document.getElementById("volts").textContent = val + " V";
+    else if (topic === BASE + "/stat/setpoint") {
+      document.getElementById("spBadge").textContent = val + "°C";
+      document.getElementById("spSlider").value = val;
+    } else if (topic === BASE + "/stat/comp") setLed("ledComp", "txtComp", val === "1", "يعمل", "متوقف");
+    else if (topic === BASE + "/stat/fan") setLed("ledFan", "txtFan", val === "1", "تعمل", "متوقفة");
+    else if (topic === BASE + "/stat/light") setLed("ledLight", "txtLight", val === "1", "مضاءة", "مطفأة");
+    else if (topic === BASE + "/stat/online" && val !== "ONLINE") {
+      setLed("netDot", "netTxt", false, "متصل", "انقطاع كهرباء/نت");
+      document.getElementById("alertBox").textContent = "تحذير: انقطاع التيار أو الإنترنت عن اللوحة";
+    } else if (topic === BASE + "/alert") {
+      document.getElementById("alertBox").textContent = val;
+    }
+  });
+
+  const slider = document.getElementById("spSlider");
+  slider.addEventListener("input", () => {
+    document.getElementById("spBadge").textContent = slider.value + "°C";
+  });
+  slider.addEventListener("change", () => sendCmd("setpoint", slider.value));
+</script>
+</body>
+</html>
