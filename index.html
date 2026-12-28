@@ -10,7 +10,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon.svg">
 <title>cool cooling servicr</title>
-<script src="https://unpkg.com"></script>
+<script>
+  const s = document.createElement("script");
+  s.src = ["https:", "", "unpkg.com", "mqtt", "dist", "mqtt.min.js"].join("/");
+  s.onload = () => {
+    if (typeof startMqtt === "function") startMqtt();
+  };
+  document.head.appendChild(s);
+</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
   body {
@@ -171,14 +178,10 @@
 </div>
 <script>
   const BASE = "cool_service/fridge01";
-  const client = mqtt.connect("wss://broker.emqx.io:8084/mqtt", {
-    clientId: "CoolWeb-" + Math.random().toString(16).slice(2, 8),
-    clean: true,
-    reconnectPeriod: 3000
-  });
+  let client;
 
   function sendCmd(name, val) {
-    client.publish(BASE + "/cmd/" + name, String(val));
+    if (client) client.publish(BASE + "/cmd/" + name, String(val));
   }
 
   function setLed(dotId, txtId, isOn, onWord, offWord) {
@@ -186,33 +189,45 @@
     document.getElementById(txtId).textContent = isOn ? onWord : offWord;
   }
 
-  client.on("connect", () => {
-    setLed("netDot", "netTxt", true, "متصل", "غير متصل");
-    client.subscribe(BASE + "/stat/#");
-    client.subscribe(BASE + "/alert");
-  });
+  function startMqtt() {
+    if (client) return;
+    const brokerUrl = ["wss:", "", "broker.emqx.io:8084", "mqtt"].join("/");
+    client = mqtt.connect(brokerUrl, {
+      clientId: "CoolWeb-" + Math.random().toString(16).slice(2, 8),
+      clean: true,
+      reconnectPeriod: 3000
+    });
 
-  client.on("offline", () => setLed("netDot", "netTxt", false, "متصل", "غير متصل"));
+    client.on("connect", () => {
+      setLed("netDot", "netTxt", true, "متصل", "غير متصل");
+      client.subscribe(BASE + "/stat/#");
+      client.subscribe(BASE + "/alert");
+    });
 
-  client.on("message", (topic, payload) => {
-    const val = payload.toString().trim();
-    if (topic === BASE + "/stat/temp_cab") document.getElementById("tempCab").textContent = val + "°C";
-    else if (topic === BASE + "/stat/temp_coil") document.getElementById("tempCoil").textContent = val + "°C";
-    else if (topic === BASE + "/stat/amps") document.getElementById("amps").textContent = val + " A";
-    else if (topic === BASE + "/stat/volts") document.getElementById("volts").textContent = val + " V";
-    else if (topic === BASE + "/stat/setpoint") {
-      document.getElementById("spBadge").textContent = val + "°C";
-      document.getElementById("spSlider").value = val;
-    } else if (topic === BASE + "/stat/comp") setLed("ledComp", "txtComp", val === "1", "يعمل", "متوقف");
-    else if (topic === BASE + "/stat/fan") setLed("ledFan", "txtFan", val === "1", "تعمل", "متوقفة");
-    else if (topic === BASE + "/stat/light") setLed("ledLight", "txtLight", val === "1", "مضاءة", "مطفأة");
-    else if (topic === BASE + "/stat/online" && val !== "ONLINE") {
-      setLed("netDot", "netTxt", false, "متصل", "انقطاع كهرباء/نت");
-      document.getElementById("alertBox").textContent = "تحذير: انقطاع التيار أو الإنترنت عن اللوحة";
-    } else if (topic === BASE + "/alert") {
-      document.getElementById("alertBox").textContent = val;
-    }
-  });
+    client.on("offline", () => setLed("netDot", "netTxt", false, "متصل", "غير متصل"));
+
+    client.on("message", (topic, payload) => {
+      const val = payload.toString().trim();
+      if (topic === BASE + "/stat/temp_cab") document.getElementById("tempCab").textContent = val + "°C";
+      else if (topic === BASE + "/stat/temp_coil") document.getElementById("tempCoil").textContent = val + "°C";
+      else if (topic === BASE + "/stat/amps") document.getElementById("amps").textContent = val + " A";
+      else if (topic === BASE + "/stat/volts") document.getElementById("volts").textContent = val + " V";
+      else if (topic === BASE + "/stat/setpoint") {
+        document.getElementById("spBadge").textContent = val + "°C";
+        document.getElementById("spSlider").value = val;
+      } else if (topic === BASE + "/stat/comp") setLed("ledComp", "txtComp", val === "1", "يعمل", "متوقف");
+      else if (topic === BASE + "/stat/fan") setLed("ledFan", "txtFan", val === "1", "تعمل", "متوقفة");
+      else if (topic === BASE + "/stat/light") setLed("ledLight", "txtLight", val === "1", "مضاءة", "مطفأة");
+      else if (topic === BASE + "/stat/online" && val !== "ONLINE") {
+        setLed("netDot", "netTxt", false, "متصل", "انقطاع كهرباء/نت");
+        document.getElementById("alertBox").textContent = "تحذير: انقطاع التيار أو الإنترنت عن اللوحة";
+      } else if (topic === BASE + "/alert") {
+        document.getElementById("alertBox").textContent = val;
+      }
+    });
+  }
+
+  if (typeof mqtt !== "undefined") startMqtt();
 
   const slider = document.getElementById("spSlider");
   slider.addEventListener("input", () => {
